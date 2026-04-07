@@ -1,0 +1,132 @@
+<!--
+  ================================================================
+  Schema para el core "biblioteca" de Apache Solr
+  ================================================================
+
+  PASOS PARA APLICAR:
+
+  1. Crear el core (si no existe):
+     bin/solr create -c biblioteca
+
+  2. Con Solr Schema API (recomendado para Solr 6+):
+     Ejecutar el script setup-schema.sh que se incluye abajo,
+     o hacer cada POST manualmente.
+
+  3. Alternativa: copiar este archivo como:
+     $SOLR_HOME/server/solr/biblioteca/conf/managed-schema
+     y reiniciar Solr.
+  ================================================================
+-->
+
+<!-- ============================================================
+     CAMPOS DEL SCHEMA
+     ============================================================ -->
+
+<!--
+  Campo: id
+  Tipo: string (exacto, único)
+  Siempre requerido en Solr — ya existe por defecto.
+-->
+
+<!--
+  Campo: titulo
+  Tipo: text_es (análisis para español: minúsculas, stopwords, stemming)
+  Indexado: sí | Stored: sí | MultiValued: no
+  Se crea también titulo_sort (string) para ordenar alfabéticamente.
+-->
+
+<!--
+  Campo: autor
+  Tipo: text_es
+  Se crea también autor_sort para ordenar.
+-->
+
+<!--
+  Campo: descripcion
+  Tipo: text_es — campo largo de búsqueda full-text
+-->
+
+<!--
+  Campo: categoria
+  Tipo: string (exacto) — usado para facetas
+-->
+
+<!--
+  Campo: anio
+  Tipo: pint (int primitivo, eficiente para rangos)
+-->
+
+<!--
+  Campo: precio
+  Tipo: pdouble (double primitivo, eficiente para rangos)
+-->
+
+<!--
+  Campo: editorial
+  Tipo: string
+-->
+
+<!--
+  Campo: isbn
+  Tipo: string
+-->
+
+<!-- ============================================================
+     SCRIPT DE CONFIGURACIÓN VÍA API REST
+     Guarda esto como setup-schema.sh y ejecútalo con bash
+     ============================================================
+
+#!/bin/bash
+BASE="http://localhost:8983/solr/biblioteca/schema"
+
+# Agregar tipos de campo (si no existen en tu Solr)
+# Solr incluye text_es y string por defecto; solo verificar.
+
+# Agregar campos de texto (full-text)
+curl -X POST "$BASE" -H 'Content-type:application/json' -d '{
+  "add-field": [
+    {"name":"titulo",      "type":"text_es", "stored":true,  "indexed":true},
+    {"name":"autor",       "type":"text_es", "stored":true,  "indexed":true},
+    {"name":"descripcion", "type":"text_es", "stored":true,  "indexed":true},
+    {"name":"categoria",   "type":"string",  "stored":true,  "indexed":true},
+    {"name":"editorial",   "type":"string",  "stored":true,  "indexed":true},
+    {"name":"isbn",        "type":"string",  "stored":true,  "indexed":true},
+    {"name":"anio",        "type":"pint",    "stored":true,  "indexed":true},
+    {"name":"precio",      "type":"pdouble", "stored":true,  "indexed":true},
+    {"name":"titulo_sort", "type":"string",  "stored":false, "indexed":true},
+    {"name":"autor_sort",  "type":"string",  "stored":false, "indexed":true}
+  ]
+}'
+
+# Campo de copia: titulo → titulo_sort (para ordenar ignorando análisis)
+curl -X POST "$BASE" -H 'Content-type:application/json' -d '{
+  "add-copy-field": [
+    {"source":"titulo", "dest":"titulo_sort"},
+    {"source":"autor",  "dest":"autor_sort"}
+  ]
+}'
+
+echo "Schema configurado correctamente."
+-->
+
+<!-- ============================================================
+     MANAGED-SCHEMA (alternativa manual)
+     Si prefieres editar el archivo directamente, busca el bloque
+     de <fields> en managed-schema y agrega estas líneas:
+     ============================================================
+
+  <field name="titulo"      type="text_es" indexed="true" stored="true"/>
+  <field name="autor"       type="text_es" indexed="true" stored="true"/>
+  <field name="descripcion" type="text_es" indexed="true" stored="true"/>
+  <field name="categoria"   type="string"  indexed="true" stored="true"/>
+  <field name="editorial"   type="string"  indexed="true" stored="true"/>
+  <field name="isbn"        type="string"  indexed="true" stored="true"/>
+  <field name="anio"        type="pint"    indexed="true" stored="true"/>
+  <field name="precio"      type="pdouble" indexed="true" stored="true"/>
+  <field name="titulo_sort" type="string"  indexed="true" stored="false"/>
+  <field name="autor_sort"  type="string"  indexed="true" stored="false"/>
+
+  Y los copyField al final del bloque <fields>:
+  <copyField source="titulo" dest="titulo_sort"/>
+  <copyField source="autor"  dest="autor_sort"/>
+-->

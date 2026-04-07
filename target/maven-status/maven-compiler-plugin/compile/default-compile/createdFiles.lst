@@ -1,0 +1,7 @@
+mx\biblioteca\ui\LibraryApp.class
+mx\biblioteca\ui\LibraryApp$2.class
+mx\biblioteca\model\Book.class
+mx\biblioteca\service\SolrService$SearchResult.class
+mx\biblioteca\service\SolrService.class
+mx\biblioteca\ui\LibraryApp$3.class
+mx\biblioteca\ui\LibraryApp$1.class
